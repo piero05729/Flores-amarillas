@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌻 Flores Amarillas para Mayly 🌻</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Fondo animado de flores cayendo -->
+        <div class="falling-flowers" id="fallingFlowers"></div>
+        
+        <!-- Contador de flores -->
+        <div class="flower-counter">
+            <span id="flowerCount">0</span> / <span id="totalFlowers">8</span> flores encontradas
+        </div>
+        
+        <!-- Flores flotantes interactivas -->
+        <div class="floating-flowers" id="floatingFlowers"></div>
+        
+        <!-- Mensajes que aparecen al tocar flores -->
+        <div class="message-popup" id="messagePopup">
+            <div class="message-content">
+                <span id="messageText"></span>
+                <button onclick="closeMessage()">✨</button>
+            </div>
+        </div>
+        
+        <!-- Pantalla final -->
+        <div class="final-screen" id="finalScreen">
+            <div class="bouquet">
+                <h1>🌻 Tu Ramo de Flores Amarillas 🌻</h1>
+                <div class="bouquet-image">🌻🌻🌻🌻🌻🌻🌻🌻</div>
+                <p class="dedication">Para mi hermosa Manyyy,<br>
+                    Me apena mucho no poder comprarte cosas caras, oh lujos...porque te mereces todo lo bueno<br>
+                    pero creeme que más adelante...hasta nos sobrará, gracias por nunca dejarme solo ,<br>
+                    eres lo más bonito que me pudo pasar.Pase noches enteras pidiendole mucho a Dios por una mujer como tú <br>
+                    ahora que te tengo ... no quiero soltarte , te amo mucho , gracias por siempre confiar en mi <br>
+                    y nunca dejarme solo, valoro mucho tú esfuerzo y dedicacón, nunca olvides que si algún día caes...<br>
+                    acá estará tú esposo para levantarte.
+                    <strong>¡Te amo 9 millones! 💛</strong></p>
+                <button class="gift-button" onclick="showGift()">🌻 Reclamar tu regalo especial 🌻</button>
+            </div>
+        </div>
+        
+        <!-- Regalo final con QR -->
+        <div class="gift-modal" id="giftModal">
+            <div class="gift-content">
+                <h2>🎁 Tu Regalo Especial 🎁</h2>
+                <div class="gift-image">🌻🌻🌻🌻🌻🌻🌻🌻</div>
+                <p>Escanea este código para recibir tu sorpresa especial:</p>
+                <div class="qr-code" id="qrCode">
+                    <!-- QR Code se generará aquí -->
+                    <div class="qr-placeholder">QR Code</div>
+                </div>
+                <button onclick="closeGift()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+    
+    <audio id="backgroundMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+    
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Música de Fondo</title>
+</head>
+<body>
+    <h1>Generador de Música de Fondo</h1>
+    <p>Esta página genera una melodía suave para el juego de flores.</p>
+    <button onclick="generateMusic()">Generar Música</button>
+    <button onclick="downloadMusic()">Descargar Música</button>
+    
+    <script>
+        // Generar música usando Web Audio API
+        function generateMusic() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const sampleRate = audioContext.sampleRate;
+            const duration = 30; // 30 segundos
+            const buffer = audioContext.createBuffer(1, sampleRate * duration, sampleRate);
+            const data = buffer.getChannelData(0);
+            
+            // Crear una melodía suave y romántica
+            const notes = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25]; // C4 a C5
+            let noteIndex = 0;
+            
+            for (let i = 0; i < data.length; i++) {
+                const time = i / sampleRate;
+                const note = notes[noteIndex % notes.length];
+                const frequency = note * (1 + 0.1 * Math.sin(time * 0.5)); // Vibrato suave
+                
+                // Generar onda senoidal con envolvente
+                const envelope = Math.exp(-time * 0.1) * (1 - Math.exp(-time * 2));
+                data[i] = Math.sin(2 * Math.PI * frequency * time) * envelope * 0.3;
+                
+                // Cambiar nota cada 2 segundos
+                if (Math.floor(time * 2) !== Math.floor((i - 1) / sampleRate * 2)) {
+                    noteIndex++;
+                }
+            }
+            
+            // Reproducir la música
+            const source = audioContext.createBufferSource();
+            source.buffer = buffer;
+            source.loop = true;
+            source.connect(audioContext.destination);
+            source.start();
+            
+            // Guardar para descarga
+            window.generatedBuffer = buffer;
+        }
+        
+        function downloadMusic() {
+            if (!window.generatedBuffer) {
+                alert('Primero genera la música');
+                return;
+            }
+            
+            // Convertir a WAV
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const offlineContext = new OfflineAudioContext(1, window.generatedBuffer.length, window.generatedBuffer.sampleRate);
+            const source = offlineContext.createBufferSource();
+            source.buffer = window.generatedBuffer;
+            source.connect(offlineContext.destination);
+            source.start();
+            
+            offlineContext.startRendering().then(renderedBuffer => {
+                const wav = audioBufferToWav(renderedBuffer);
+                const blob = new Blob([wav], { type: 'audio/wav' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'music.mp3';
+                a.click();
+            });
+        }
+        
+        function audioBufferToWav(buffer) {
+            const length = buffer.length;
+            const arrayBuffer = new ArrayBuffer(44 + length * 2);
+            const view = new DataView(arrayBuffer);
+            
+            // WAV header
+            const writeString = (offset, string) => {
+                for (let i = 0; i < string.length; i++) {
+                    view.setUint8(offset + i, string.charCodeAt(i));
+                }
+            };
+            
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + length * 2, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, buffer.sampleRate, true);
+            view.setUint32(28, buffer.sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(36, 'data');
+            view.setUint32(40, length * 2, true);
+            
+            // Convertir float32 a int16
+            const channelData = buffer.getChannelData(0);
+            let offset = 44;
+            for (let i = 0; i < length; i++) {
+                const sample = Math.max(-1, Math.min(1, channelData[i]));
+                view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+                offset += 2;
+            }
+            
+            return arrayBuffer;
+        }
+    </script>
+</body>
+</html>
